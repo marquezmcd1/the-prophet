@@ -1,0 +1,27 @@
+name: Unpack
+on: push
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          set -e
+          if [ ! -f prophet-streamlit-repo.zip ]; then exit 0; fi
+          mkdir -p /tmp/unpack
+          unzip -q -o prophet-streamlit-repo.zip -d /tmp/unpack
+          src=/tmp/unpack
+          if [ ! -f "$src/app.py" ]; then found=$(find /tmp/unpack -maxdepth 3 -name app.py | head -n1); src=$(dirname "$found"); fi
+          echo "Source: $src"
+          find "$src" -maxdepth 2 -type f | sort
+          rsync -a --exclude='.git/' --exclude='.env' --exclude='.env.*' --exclude='__MACOSX/' --exclude='.DS_Store' "$src"/ ./
+          rm -f prophet-streamlit-repo.zip .github/workflows/unpack.yml
+          rmdir .github/workflows .github 2>/dev/null || true
+          test -f app.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add app files at repository root"
+          git push
