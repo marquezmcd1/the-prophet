@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+bot/auto_updater_state.json
+bot/extras_cache.json
+bot/bot_state.json
+bot/bot_signals.jsonl
+bot/bot_snapshots.jsonl
+bot/*_cache.json
+.streamlit/secrets.toml
